@@ -1,55 +1,25 @@
-<!-- <p align="center">
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-yellow.png" />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-white.png" />
-    <img
-      src="doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-yellow.png"
-      alt="Paravane" />
-  </picture>
-</p> -->
-
 <p align="center">
   <img
-    src="doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-yellow.png"
+    src="https://raw.githubusercontent.com/paravaneai/paravane-python/main/doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-yellow.png"
     alt="Paravane" />
 </p>
 
 <h1 align="center">
-  Paravane Python Library
+  Paravane Python SDK
 </h1>
 
 <p align="center">
-  The Paravane Python library provides convenient access to the Paravane API from applications written in Python.
+  The official Python SDK for accessing Paravane APIs.
   <br /><br />
-  The first supported product API is <strong>smtpRS</strong>, Paravane's email risk intelligence API.
-  smtpRS helps score email addresses for onboarding, trust, review, abuse-prevention, and operations workflows.
+  The first supported product is <strong>smtpRS</strong>, Paravane's email validation
+  and email risk scoring API. smtpRS validates email addresses and evaluates domain,
+  mail, authentication, disposable-email, and related risk signals for onboarding,
+  trust, fraud-prevention, review, and operational workflows.
   <br /><br />
-  This SDK is intentionally small at the start. It provides a stable client entrypoint,
-  request serialization, response helpers, structured errors, examples, tests, and packaging
-  conventions that can grow as Paravane adds more APIs.
+  This SDK provides a stable client entry point, request serialization, typed response
+  helpers, structured errors, examples, tests, and packaging conventions that can grow
+  as Paravane adds additional product APIs.
 </p>
-
-<!-- <p align="center">
-  <a href="https://pypi.org/project/paravane/">
-    <img
-      src="https://img.shields.io/pypi/v/paravane.svg"
-      alt="PyPI" />
-  </a>
-  <a href="https://pypi.org/project/paravane/">
-    <img
-      src="https://img.shields.io/pypi/pyversions/paravane.svg"
-      alt="Supported Python versions" />
-  </a>
-  <a href="https://github.com/paravaneai/paravane-python/actions/workflows/tests.yml">
-    <img
-      src="https://github.com/paravaneai/paravane-python/actions/workflows/tests.yml/badge.svg"
-      alt="Tests" />
-  </a>
-</p> -->
 
 <p align="center">
   <a href="https://pypi.org/project/paravane/"><img
@@ -98,15 +68,17 @@
 
 ## Documentation
 
-This README is the canonical SDK reference. The hosted Paravane documentation portal may
-temporarily show an access-status page during capacity pauses.
+This README documents the Python SDK. The hosted documentation is the canonical
+reference for the smtpRS HTTP API, response contract, analysis profiles, and limits.
 
-- Product docs: https://paravane.io/pages/docs/index.html
-- smtpRS docs: https://paravane.io/pages/docs/smtprs/index.html
-- Authentication: https://paravane.io/pages/docs/smtprs/authentication.html
-- Analyse endpoint: https://paravane.io/pages/docs/smtprs/analyse.html
-- Plans and limits: https://paravane.io/pages/docs/smtprs/plans-limits.html
-
+- [smtpRS product overview](https://paravane.io/pages/products/smtprs)
+- [smtpRS API documentation](https://paravane.io/pages/docs/smtprs/)
+- [Python quickstart](https://paravane.io/pages/docs/smtprs/quickstart)
+- [Authentication](https://paravane.io/pages/docs/smtprs/authentication)
+- [Analyse endpoint](https://paravane.io/pages/docs/smtprs/analyse)
+- [Response reference](https://paravane.io/pages/docs/smtprs/responses)
+- [Understanding scores, confidence, evidence, and decisions](https://paravane.io/pages/docs/smtprs/decisions-scores-confidence-evidence)
+- [Plans and limits](https://paravane.io/pages/docs/smtprs/plans-limits)
 ## Installation
 Install the latest release from PyPI:
 
@@ -158,7 +130,7 @@ On Windows PowerShell:
 $env:PARAVANE_API_KEY = "pvn_live_..."
 ```
 
-Call smtpRS:
+Validate and assess an email address with smtpRS:
 
 ```python
 from paravane import ParavaneClient
@@ -196,7 +168,7 @@ from paravane import ParavaneClient
 client = ParavaneClient()
 ```
 
-Run an email risk analysis:
+Run an email validation and risk analysis:
 
 ```python
 result = client.smtprs.analyze("person@example.com")
@@ -226,6 +198,14 @@ print(raw)
 ```
 
 ## smtpRS
+
+smtpRS is Paravane's email validation and email risk scoring API. It combines directly
+observable email and domain validation signals with Paravane's proprietary
+machine-learning model for risk analysis.
+
+The API returns a structured result containing a risk score, decision, supporting
+reasons, analysis-profile context, and available domain evidence. Applications should
+use these fields together rather than interpreting the score as a standalone probability.
 
 smtpRS is available through:
 
@@ -503,8 +483,8 @@ Common fields:
 | Field | Description |
 | --- | --- |
 | `email` | Email address represented by the response, when returned by the API. |
-| `decision` | Customer-facing decision or recommendation, when returned by the API. |
-| `overall_risk` | Overall risk score, when returned by the API. |
+| `decision` | Customer-facing recommendation such as `allow`, `manual_review`, or `reject`, when returned by the API. |
+| `overall_risk` | Normalized email risk score returned by smtpRS. It is not a probability. |
 | `tier` | Workspace/API-key tier reflected by the response. |
 | `analysis_profile` | Analysis path used by the API. |
 | `response_profile` | Response shape, such as summary/full. |
@@ -630,7 +610,7 @@ paravane-python/
 Current package version:
 
 ```text
-1.0.2
+1.0.3
 ```
 
 
