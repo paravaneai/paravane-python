@@ -26,6 +26,8 @@ from paravane.errors import (
     ValidationError,
 )
 
+_LARGE_PREVIEW_LIMIT_EXCEEDED = "large_preview_limit_exceeded"
+
 
 class HTTPClient:
     """
@@ -90,6 +92,8 @@ class HTTPClient:
             if response.status_code < 400:
                 return self._decode_response(response)
             error = self._build_api_error(response)
+            if response.status_code == 429 and error.code == _LARGE_PREVIEW_LIMIT_EXCEEDED:
+                raise error
             if self._should_retry(method, response.status_code, idempotency_key, attempt):
                 self._sleep_before_retry(attempt)
                 attempt += 1
@@ -175,6 +179,8 @@ class HTTPClient:
         if status_code == 402 or "quota" in folded or "credit_limit" in folded:
             return QuotaExceededError
         if status_code == 429:
+            if code == _LARGE_PREVIEW_LIMIT_EXCEEDED:
+                return QuotaExceededError
             return RateLimitError
         return APIError
 

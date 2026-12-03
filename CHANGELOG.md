@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Exhausting the five monthly Large previews raises `QuotaExceededError` immediately, even when
+  automatic retries are enabled.
+
 The official changelog for **smtpRS** and the **Paravane Python SDK** is maintained here:
 
 https://paravane.io/pages/docs/smtprs/changelog

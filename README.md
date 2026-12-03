@@ -398,6 +398,11 @@ Enable limited retries for transient network failures, `429` rate limits, and `5
 client = ParavaneClient(max_network_retries=2)
 ```
 
+Once a Free workspace uses its five monthly Large previews, the next preview request raises
+`QuotaExceededError` with code `large_preview_limit_exceeded`. The SDK skips automatic retries
+for this response, even with an idempotency key. Read `exc.response["detail"]["reset_at"]` on the
+exception to see when previews become available again. Quick checks can still use regular credits.
+
 Billable POST requests are retried only when you supply an idempotency key. Without one,
 `analyze` makes one attempt even when `max_network_retries` is greater than zero:
 
@@ -438,7 +443,7 @@ try:
 except AuthenticationError:
     print("Check your API key.")
 except QuotaExceededError:
-    print("The workspace has exhausted its available credits.")
+    print("The workspace has reached its quota for this operation.")
 except RateLimitError:
     print("Slow down and retry later.")
 except ValidationError as exc:
@@ -610,7 +615,7 @@ paravane-python/
 Current package version:
 
 ```text
-1.0.3
+1.0.4
 ```
 
 

@@ -7,7 +7,7 @@
 import pytest
 import requests
 
-from paravane import APIConnectionError, APIError, ParavaneClient
+from paravane import APIConnectionError, APIError, ParavaneClient, QuotaExceededError
 
 
 class FakeResponse:
@@ -52,10 +52,14 @@ def test_billable_post_is_not_retried_without_idempotency_key():
     assert session.calls == 1
 
 
-def test_billable_post_is_retried_with_idempotency_key(monkeypatch):
+@pytest.mark.parametrize("status_code", [429, 503])
+def test_billable_post_is_retried_with_idempotency_key(monkeypatch, status_code):
     monkeypatch.setattr("paravane.http.time.sleep", lambda _: None)
     session = SequenceSession(
-        [FakeResponse(503, {"error": "temporary"}), FakeResponse(200, {"decision": "allow"})]
+        [
+            FakeResponse(status_code, {"error": "temporary"}),
+            FakeResponse(200, {"decision": "allow"}),
+        ]
     )
     client = ParavaneClient(
         api_key="pvn_test_key",
@@ -68,6 +72,31 @@ def test_billable_post_is_retried_with_idempotency_key(monkeypatch):
 
     assert result.decision == "allow"
     assert session.calls == 2
+
+
+def test_exhausted_large_previews_raise_quota_error_without_retry():
+    detail = {
+        "error": "large_preview_limit_exceeded",
+        "message": "All five Large previews for this month are in use.",
+        "limit": 5,
+        "remaining": 0,
+        "reset_at": "2027-01-01T00:00:00Z",
+    }
+    session = SequenceSession([FakeResponse(429, {"detail": detail})])
+    client = ParavaneClient(api_key="pvn_test_key", max_network_retries=2, session=session)
+
+    with pytest.raises(QuotaExceededError) as exc_info:
+        client.smtprs.analyze(
+            "person@example.com",
+            profile="quick",
+            extra_params={"large_preview": True},
+            idempotency_key="preview-123",
+        )
+
+    assert session.calls == 1
+    assert exc_info.value.status_code == 429
+    assert exc_info.value.code == "large_preview_limit_exceeded"
+    assert exc_info.value.response["detail"] == detail
 
 
 def test_billable_post_5xx_is_returned_without_unsafe_retry():
