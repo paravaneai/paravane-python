@@ -1,7 +1,7 @@
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/paravaneai/paravane-python/main/doc/images/readme/paravane-smtprs-sdk-readme-banner-logo-updated-orange-dark-developer-api-yellow.png"
-    alt="Paravane" />
+    src="https://raw.githubusercontent.com/paravaneai/paravane-python/main/doc/images/readme/badge-caps-gray-lg-sdk-gradient-tight-1672x201-384dpi.png"
+    alt="Paravane Python SDK" />
 </p>
 
 <h1 align="center">
