@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- The SDK no longer follows HTTP redirects, preventing API keys and request data from
+  being forwarded. Configure the final API base URL directly. HTTP 3xx responses now
+  raise `APIError` with code `unexpected_redirect` without retrying.
+
 ## 1.0.4
 
 - Exhausting the five monthly Large previews raises `QuotaExceededError` immediately, even when

@@ -334,6 +334,10 @@ Environment variables:
 Most applications should leave `PARAVANE_BASE_URL` unset. If an approved alternate endpoint is
 required, provide only its scheme and host; the SDK adds `/v1/analyse` itself.
 
+Use the final, trusted HTTPS endpoint. The SDK does not follow redirects, even on the same
+host. HTTP 3xx responses raise `APIError` with code `unexpected_redirect` and are not retried.
+If you supply a custom session, it must honor `allow_redirects=False`.
+
 ## Per-request options
 
 You can set a timeout for one request:
@@ -615,7 +619,7 @@ paravane-python/
 Current package version:
 
 ```text
-1.0.4
+1.0.5
 ```
 
 

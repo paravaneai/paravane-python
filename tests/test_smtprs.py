@@ -114,6 +114,7 @@ def test_analyze_calls_expected_endpoint_and_headers():
     method, url, kwargs = session.calls[0]
     assert method == "POST"
     assert url == "https://api.example.test/v1/analyse"
+    assert kwargs["allow_redirects"] is False
     assert kwargs["json"] == {"email": "person@example.com"}
     assert kwargs["params"] == {
         "profile": "deep",

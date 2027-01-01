@@ -82,6 +82,8 @@ class HTTPClient:
                     params=dict(params) if params is not None else None,
                     headers=request_headers,
                     timeout=self.timeout if timeout is None else timeout,
+                    # Never forward API credentials or request data to a redirect target.
+                    allow_redirects=False,
                 )
             except requests.RequestException as exc:
                 if not self._can_retry(method, idempotency_key, attempt):
@@ -89,8 +91,15 @@ class HTTPClient:
                 self._sleep_before_retry(attempt)
                 attempt += 1
                 continue
-            if response.status_code < 400:
+            if 200 <= response.status_code < 300:
                 return self._decode_response(response)
+            if 300 <= response.status_code < 400:
+                raise APIError(
+                    "Unexpected 3xx response from Paravane API. Check the configured base URL.",
+                    status_code=response.status_code,
+                    code="unexpected_redirect",
+                    request_id=response.headers.get("X-Request-Id"),
+                )
             error = self._build_api_error(response)
             if response.status_code == 429 and error.code == _LARGE_PREVIEW_LIMIT_EXCEEDED:
                 raise error
